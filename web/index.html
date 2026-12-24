@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="sistema">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Convert</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <div>
+      <h1>Video Convert</h1>
+      <p class="lead">Baixe vídeos e playlists do YouTube em MP4 ou MP3.</p>
+    </div>
+    <button type="button" id="btn-config" class="icone" aria-label="Configurações" title="Configurações">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="2.2"/>
+        <path stroke-width="3.4" d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4M4.8 4.8l2.8 2.8M16.4 16.4l2.8 2.8M4.8 19.2l2.8-2.8M16.4 7.6l2.8-2.8"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="pagina">
+
+<form id="form-link" novalidate>
+  <label for="link" class="rotulo">Link do vídeo ou da playlist</label>
+  <div class="linha">
+    <input id="link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."
+           autocomplete="off" spellcheck="false" autofocus>
+    <button type="submit" id="btn-analisar">Analisar</button>
+  </div>
+  <p id="aviso-link" class="erro" role="alert" hidden></p>
+</form>
+
+<section id="resultado" class="painel" aria-label="Opções de download" hidden>
+  <div class="resumo">
+    <img id="capa" alt="" width="160" height="90">
+    <div>
+      <h2 id="titulo"></h2>
+      <p id="detalhes" class="discreto"></p>
+      <p id="aviso-playlist" hidden>Este vídeo faz parte de uma playlist.
+        <button type="button" class="link" id="abrir-playlist">Ver a playlist inteira</button></p>
+    </div>
+  </div>
+
+  <div id="bloco-itens" hidden>
+    <div class="itens-topo">
+      <span id="itens-contagem" role="status"></span>
+      <span>Marcar:
+        <button type="button" class="link" id="marcar-todos">todos</button>
+        <button type="button" class="link" id="marcar-nenhum">nenhum</button></span>
+    </div>
+    <ul id="itens" class="itens" tabindex="-1"></ul>
+  </div>
+
+  <fieldset class="escolha">
+    <legend>Formato</legend>
+    <div class="blocos formatos">
+      <label class="bloco"><input type="radio" name="formato" value="mp4"><b>Vídeo</b><small>MP4</small></label>
+      <label class="bloco"><input type="radio" name="formato" value="mp3"><b>Só o áudio</b><small>MP3</small></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="escolha">
+    <legend id="qualidades-legenda">Qualidade</legend>
+    <div id="qualidades" class="blocos"></div>
+    <p id="nota-qualidade" class="nota" hidden></p>
+  </fieldset>
+
+  <p class="pasta">Salvar em <code id="pasta"></code>
+    <button type="button" class="link trocar-pasta">trocar</button></p>
+  <div class="acao">
+    <button type="button" id="btn-baixar" class="principal">Baixar</button>
+    <span id="baixar-retorno" class="discreto" role="status"></span>
+  </div>
+</section>
+
+<section id="downloads" aria-labelledby="titulo-downloads">
+  <div class="downloads-topo">
+    <h2 id="titulo-downloads">Downloads</h2>
+    <span>
+      <button type="button" class="link" id="limpar" hidden>limpar concluídos</button>
+      <button type="button" class="link" id="abrir-pasta">abrir pasta</button>
+    </span>
+  </div>
+  <p class="vazio" id="sem-downloads">Nada por aqui ainda. Cole um link acima para começar.</p>
+  <ul id="lista" class="lista"></ul>
+</section>
+
+<footer>Video Convert {{versao}}. Roda só neste computador.</footer>
+
+</main>
+
+<dialog id="config" class="janela" aria-labelledby="config-titulo">
+  <div class="janela-barra">
+    <h2 id="config-titulo">Configurações</h2>
+    <button type="button" class="janela-fechar" aria-label="Fechar">&#215;</button>
+  </div>
+  <div class="janela-corpo">
+    <fieldset>
+      <legend>Aparência</legend>
+      <div class="opcoes-linha">
+        <label><input type="radio" name="tema" value="claro"> Claro</label>
+        <label><input type="radio" name="tema" value="escuro"> Escuro</label>
+        <label><input type="radio" name="tema" value="sistema"> Igual ao Windows</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Escolhas iniciais</legend>
+      <div class="campo"><label for="c-formato">Formato</label>
+        <select id="c-formato" name="formato">
+          <option value="mp4">Vídeo (MP4)</option><option value="mp3">Só o áudio (MP3)</option>
+        </select></div>
+      <div class="campo"><label for="c-mp4">Qualidade do vídeo</label>
+        <select id="c-mp4" name="qualidade_mp4" data-numero>
+          <option value="4320">Máxima disponível</option><option value="2160">2160p (4K)</option>
+          <option value="1440">1440p (2K)</option><option value="1080">1080p (Full HD)</option>
+          <option value="720">720p (HD)</option><option value="480">480p</option>
+          <option value="360">360p</option><option value="240">240p</option><option value="144">144p</option>
+        </select></div>
+      <div class="campo"><label for="c-mp3">Qualidade do áudio</label>
+        <select id="c-mp3" name="qualidade_mp3" data-numero>
+          <option value="320">320 kbps</option><option value="256">256 kbps</option>
+          <option value="192">192 kbps (recomendado)</option><option value="128">128 kbps</option>
+          <option value="96">96 kbps</option>
+        </select></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Downloads</legend>
+      <p class="pasta">Salvar em <code class="mostra-pasta"></code>
+        <button type="button" class="link trocar-pasta">trocar</button></p>
+      <div class="campo"><label for="c-simultaneos">Baixar ao mesmo tempo</label>
+        <select id="c-simultaneos" name="simultaneos" data-numero>
+          <option value="1">1 arquivo</option><option value="2">2 arquivos</option>
+          <option value="3">3 arquivos</option><option value="4">4 arquivos</option>
+        </select></div>
+      <label class="marcar"><input type="checkbox" name="capa_mp3"> Colocar a capa do vídeo no MP3</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Playlists</legend>
+      <label class="marcar"><input type="checkbox" name="numerar_playlist"> Numerar os arquivos na ordem da playlist</label>
+      <label class="marcar"><input type="checkbox" name="pular_existentes"> Pular vídeos que já estão na pasta</label>
+    </fieldset>
+
+    <p id="config-erro" class="erro" role="alert" hidden></p>
+    <div class="janela-botoes">
+      <button type="button" id="config-restaurar">Restaurar padrões</button>
+      <button type="button" id="config-ok" class="principal">OK</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
